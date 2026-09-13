@@ -2,7 +2,7 @@
 // Shared helpers used across every page: API calls, auth/token handling,
 // toast notifications, and the sidebar/bottom-nav shell.
 
-const API_BASE = '/api';
+const API_BASE = 'https://wellness-app-production-7916.up.railway.app/api';
 
 /* ---------------------------- Token storage ---------------------------- */
 
