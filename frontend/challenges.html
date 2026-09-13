@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Challenges — Vitality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .filter-chips { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--border);
+    background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .filter-chip:hover { border-color: var(--forest); }
+  .filter-chip.active { background: var(--forest); border-color: var(--forest); color: #fff; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(22,36,29,0.45);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    background: var(--surface); border-radius: var(--radius-lg); padding: 26px;
+    width: 100%; max-width: 380px; box-shadow: var(--shadow-raised);
+    animation: toast-in 0.2s ease;
+  }
+  .modal-box .flex-between { margin-bottom: 4px; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink-faint); line-height: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar-slot"></aside>
+
+  <main class="main">
+    <div class="mobile-topbar" id="mobile-topbar-slot"></div>
+
+    <div class="page-header">
+      <div>
+        <h1>Wellness Challenges</h1>
+        <p>Pick a challenge, log your progress daily, earn points.</p>
+      </div>
+    </div>
+
+    <div class="filter-chips" id="filter-chips">
+      <button class="filter-chip active" data-category="All">All</button>
+      <button class="filter-chip" data-category="Walking">Walking</button>
+      <button class="filter-chip" data-category="Hydration">Hydration</button>
+      <button class="filter-chip" data-category="Meditation">Meditation</button>
+      <button class="filter-chip" data-category="Exercise">Exercise</button>
+    </div>
+
+    <div class="challenge-grid" id="challenges-grid"></div>
+  </main>
+</div>
+
+<div class="mobile-bottomnav" id="mobile-bottomnav-slot"></div>
+
+<!-- Log activity modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-box" id="modal">
+    <div class="flex-between">
+      <h3 id="modal-title" style="font-size:17px;">Log activity</h3>
+      <button class="modal-close" id="modal-close">&times;</button>
+    </div>
+    <p class="muted" id="modal-unit-hint" style="margin-bottom:16px;"></p>
+    <form id="log-activity-form">
+      <input type="hidden" id="modal-challenge-id" />
+      <div class="field">
+        <label for="modal-value">Today's value</label>
+        <input type="number" id="modal-value" min="0" step="any" required placeholder="e.g. 8500" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Submit</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/challenges.js"></script>
+</body>
+</html>

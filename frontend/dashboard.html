@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dashboard — Vitality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar-slot"></aside>
+
+  <main class="main">
+    <div class="mobile-topbar" id="mobile-topbar-slot"></div>
+
+    <div class="page-header">
+      <div>
+        <h1>Good to see you, <span id="greeting-name">there</span></h1>
+        <p>Here's where your wellness challenges stand today.</p>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Points</div>
+        <div class="stat-value" id="stat-points">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Leaderboard Rank</div>
+        <div class="stat-value" id="stat-rank">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Challenges</div>
+        <div class="stat-value" id="stat-active">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="stat-completed">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Your Active Challenges</h2>
+      <a href="challenges.html" class="muted">Browse all →</a>
+    </div>
+    <div class="dashboard-grid" id="active-challenges-grid">
+      <div class="card skeleton" style="height:120px;"></div>
+      <div class="card skeleton" style="height:120px;"></div>
+    </div>
+
+    <div class="section-title">
+      <h2>Recent Activity</h2>
+      <a href="activity.html" class="muted">View all →</a>
+    </div>
+    <div class="card" id="recent-activity-list">
+      <div class="skeleton" style="height:80px;"></div>
+    </div>
+  </main>
+</div>
+
+<div class="mobile-bottomnav" id="mobile-bottomnav-slot"></div>
+
+<script src="js/common.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Leaderboard — Vitality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar-slot"></aside>
+
+  <main class="main">
+    <div class="mobile-topbar" id="mobile-topbar-slot"></div>
+
+    <div class="page-header">
+      <div>
+        <h1>Leaderboard</h1>
+        <p id="your-rank-banner">Loading your rank...</p>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">Rank</th>
+              <th>Name</th>
+              <th>Total Points</th>
+              <th>Completed Challenges</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr><td colspan="4"><div class="skeleton" style="height:220px;"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="mobile-bottomnav" id="mobile-bottomnav-slot"></div>
+
+<script src="js/common.js"></script>
+<script src="js/leaderboard.js"></script>
+</body>
+</html>

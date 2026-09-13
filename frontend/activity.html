@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Activity Log — Vitality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar-slot"></aside>
+
+  <main class="main">
+    <div class="mobile-topbar" id="mobile-topbar-slot"></div>
+
+    <div class="page-header">
+      <div>
+        <h1>Activity Log</h1>
+        <p>Submit today's progress and review your history.</p>
+      </div>
+    </div>
+
+    <div class="activity-layout">
+      <div class="card">
+        <h3 style="font-size:16px;">Log new activity</h3>
+        <p class="muted" id="activity-unit-hint" style="margin-bottom:16px;">Select a challenge</p>
+        <form id="activity-form">
+          <div class="field">
+            <label for="activity-challenge">Challenge</label>
+            <select id="activity-challenge" style="width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:8px; background:#fff;"></select>
+          </div>
+          <div class="field">
+            <label for="activity-value">Value</label>
+            <input type="number" id="activity-value" min="0" step="any" required placeholder="e.g. 8500" />
+          </div>
+          <div class="field">
+            <label for="activity-date">Date (optional — defaults to today)</label>
+            <input type="date" id="activity-date" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="activity-submit-btn">Submit Activity</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:18px;">
+          <form id="filter-form" class="filter-row">
+            <div class="field">
+              <label for="filter-from">From</label>
+              <input type="date" id="filter-from" />
+            </div>
+            <div class="field">
+              <label for="filter-to">To</label>
+              <input type="date" id="filter-to" />
+            </div>
+            <div class="field">
+              <label for="filter-challenge">Challenge</label>
+              <select id="filter-challenge" style="width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:8px; background:#fff;"></select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-filters">Clear</button>
+          </form>
+        </div>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+          <div style="overflow-x:auto;">
+            <table class="activity-table">
+              <thead>
+                <tr><th>Date</th><th>Challenge</th><th>Category</th><th>Value</th><th>Status</th></tr>
+              </thead>
+              <tbody id="history-body">
+                <tr><td colspan="5"><div class="skeleton" style="height:160px;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="mobile-bottomnav" id="mobile-bottomnav-slot"></div>
+
+<script src="js/common.js"></script>
+<script src="js/activity.js"></script>
+</body>
+</html>

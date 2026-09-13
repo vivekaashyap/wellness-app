@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Create Account — Vitality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-visual">
+    <div class="auth-brand">Vitality<span class="dot">.</span></div>
+    <div class="auth-quote">
+      <h2>Your progress, ranked fairly.</h2>
+      <p>Every submission is checked for implausible spikes and duplicate entries, so the leaderboard reflects real effort.</p>
+    </div>
+    <div class="auth-stats">
+      <div><strong>500+</strong><span>Points per challenge</span></div>
+      <div><strong>Live</strong><span>Anti-cheat detection</span></div>
+    </div>
+  </div>
+
+  <div class="auth-form-wrap">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="subtitle">Start your first wellness challenge today.</p>
+
+      <div class="form-error" id="register-error"></div>
+
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="register-name">Full name</label>
+          <input type="text" id="register-name" required placeholder="Jordan Lee" />
+        </div>
+        <div class="field">
+          <label for="register-email">Email</label>
+          <input type="email" id="register-email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" required placeholder="At least 6 characters" />
+        </div>
+        <div class="field">
+          <label for="register-confirm">Confirm password</label>
+          <input type="password" id="register-confirm" required placeholder="Repeat your password" />
+        </div>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+
+      <div class="auth-switch">Already have an account? <a href="login.html">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>
