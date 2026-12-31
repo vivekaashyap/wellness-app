@@ -1,12 +1,25 @@
 // utils/antiCheat.js
+
 // Rule-based anti-cheat engine that inspects a new activity submission against
-// hard limits and the user's own recent history to flag suspicious entries.
+// per-category hard limits and the user's own recent history to flag suspicious entries.
 
 const Activity = require('../models/Activity');
 
-// Hard ceiling: no single-day submission should realistically exceed this,
-// regardless of category (steps/day is the most common abuse vector).
-const HARD_MAX_VALUE = 50000;
+// Per-category hard ceiling for a single-day submission. A single cap
+// for every category was wrong: 50,000 litres or minutes is impossible,
+// while 50,000 steps is the realistic ceiling for walking.
+const HARD_MAX_BY_CATEGORY = {
+  Walking: 50000,
+  Hydration: 10,
+  Meditation: 480,
+  Exercise: 600,
+};
+// Fallback for an unknown / missing category: the strictest plausible cap.
+const DEFAULT_HARD_MAX = 10;
+
+function hardMaxForCategory(category) {
+  return HARD_MAX_BY_CATEGORY[category] ?? DEFAULT_HARD_MAX;
+}
 
 // A submission is considered a "spike" if it's more than this multiple
 // of the user's recent average for the same challenge.
@@ -18,20 +31,22 @@ const DUPLICATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 
 /**
  * Runs all anti-cheat checks for a new activity submission.
+ *
  * @param {Object} params
  * @param {String} params.userId
  * @param {String} params.challengeId
+ * @param {String} params.category - challenge category (Walking | Hydration | Meditation | Exercise)
  * @param {Number} params.value - the value being submitted right now
  * @param {Date}   params.date  - the date of this submission
  * @returns {Promise<{ suspicious: boolean, reasons: string[] }>}
  */
-async function detectSuspiciousActivity({ userId, challengeId, value, date }) {
+async function detectSuspiciousActivity({ userId, challengeId, category, value, date }) {
   const reasons = [];
+  const hardMax = hardMaxForCategory(category);
 
-  // --- Rule 1: absolute hard cap ---
-  // e.g. more than 50,000 steps/day is physically implausible for the general population.
-  if (value > HARD_MAX_VALUE) {
-    reasons.push(`Value ${value} exceeds the maximum plausible daily limit of ${HARD_MAX_VALUE}`);
+  // --- Rule 1: per-category absolute hard cap ---
+  if (value > hardMax) {
+    reasons.push(`Value ${value} exceeds the maximum plausible daily limit of ${hardMax} for ${category || 'this challenge'}`);
   }
 
   // Pull the user's recent activity history for this specific challenge,
@@ -55,11 +70,10 @@ async function detectSuspiciousActivity({ userId, challengeId, value, date }) {
   }
 
   // --- Rule 3: duplicate submission within a short interval ---
-  // Catches bots/scripts hammering the endpoint or a user submitting twice
-  // for the same day in quick succession to farm points.
-  const submissionTime = date ? new Date(date).getTime() : Date.now();
+  // Uses the server time of the request for the 5-minute check, not the
+  // user-supplied date (which could be back-dated to bypass it).
   const hasRecentDuplicate = recentActivities.some((a) => {
-    const diff = Math.abs(submissionTime - new Date(a.date).getTime());
+    const diff = Math.abs(Date.now() - new Date(a.createdAt || a.date).getTime());
     return diff < DUPLICATE_WINDOW_MS;
   });
 
@@ -69,10 +83,31 @@ async function detectSuspiciousActivity({ userId, challengeId, value, date }) {
     );
   }
 
+  // --- Rule 4: one activity per user + challenge per calendar day ---
+  // Based on the submitted date's calendar day (YYYY-MM-DD, UTC).
+  // This is in addition to Rule 3: a second entry on the same day is
+  // flagged even if it arrives more than 5 minutes after the first.
+  if (date) {
+    const day = new Date(date).toISOString().slice(0, 10);
+    const hasSameDayEntry = recentActivities.some(
+      (a) => new Date(a.date).toISOString().slice(0, 10) === day
+    );
+    if (hasSameDayEntry) {
+      reasons.push(`An activity for this challenge was already logged on ${day}`);
+    }
+  }
+
   return {
     suspicious: reasons.length > 0,
     reasons,
   };
 }
 
-module.exports = { detectSuspiciousActivity, HARD_MAX_VALUE, SPIKE_MULTIPLIER, DUPLICATE_WINDOW_MS };
+module.exports = {
+  detectSuspiciousActivity,
+  HARD_MAX_BY_CATEGORY,
+  HARD_MAX_VALUE: HARD_MAX_BY_CATEGORY.Walking,
+  hardMaxForCategory,
+  SPIKE_MULTIPLIER,
+  DUPLICATE_WINDOW_MS,
+};
