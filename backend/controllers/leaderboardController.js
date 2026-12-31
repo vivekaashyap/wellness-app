@@ -1,16 +1,20 @@
 // controllers/leaderboardController.js
+
 // Ranks all users by total points and reports each user's completed challenge count.
 
 const User = require('../models/User');
 
-// @desc    Get the global leaderboard
-// @route   GET /api/leaderboard
+// @desc    Get the global leaderboard (paginated)
+// @route   GET /api/leaderboard?page=1&limit=20
 // @access  Private
 const getLeaderboard = async (req, res, next) => {
   try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+
     const users = await User.find({}).select('name totalPoints joinedChallenges').lean();
 
-    const leaderboard = users
+    const ranked = users
       .map((user) => ({
         userId: user._id,
         name: user.name,
@@ -21,13 +25,20 @@ const getLeaderboard = async (req, res, next) => {
       .sort((a, b) => b.totalPoints - a.totalPoints || b.completedChallenges - a.completedChallenges)
       .map((entry, index) => ({ rank: index + 1, ...entry }));
 
-    // Let the frontend easily highlight "you" in the list
-    const currentUserRank = leaderboard.find((e) => e.userId.toString() === req.user._id.toString());
+    const total = ranked.length;
+    const data = ranked.slice((page - 1) * limit, page * limit);
+
+    // Let the frontend easily highlight "you" in the list.
+    // currentUserRank is the user's rank in the full leaderboard, not just this page.
+    const currentUserEntry = ranked.find((e) => e.userId.toString() === req.user._id.toString());
 
     return res.status(200).json({
       success: true,
-      data: leaderboard,
-      currentUserRank: currentUserRank ? currentUserRank.rank : null,
+      data,
+      total,
+      page,
+      limit,
+      currentUserRank: currentUserEntry ? currentUserEntry.rank : null,
     });
   } catch (error) {
     next(error);
