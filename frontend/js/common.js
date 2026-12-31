@@ -1,13 +1,18 @@
 // js/common.js
+
 // Shared helpers used across every page: API calls, auth/token handling,
 // toast notifications, and the sidebar/bottom-nav shell.
 
-const API_BASE = 'https://wellness-app-production-7916.up.railway.app/api';
+// Relative API base: works when the Express backend serves the frontend
+// (locally on localhost:5000 and on Railway). Override with
+// window.WELLNESS_API_BASE if the API lives on a different origin.
+const API_BASE = window.WELLNESS_API_BASE || '/api';
 
 /* ---------------------------- Token storage ---------------------------- */
 
 const Auth = {
   getToken: () => localStorage.getItem('wc_token'),
+
   getUser: () => {
     try {
       return JSON.parse(localStorage.getItem('wc_user') || 'null');
@@ -15,14 +20,19 @@ const Auth = {
       return null;
     }
   },
+
   setSession: (token, user) => {
     localStorage.setItem('wc_token', token);
+
     localStorage.setItem('wc_user', JSON.stringify(user));
   },
+
   clearSession: () => {
     localStorage.removeItem('wc_token');
+
     localStorage.removeItem('wc_user');
   },
+
   isLoggedIn: () => Boolean(localStorage.getItem('wc_token')),
 };
 
@@ -48,12 +58,15 @@ function redirectIfLoggedIn() {
  */
 async function apiRequest(path, { method = 'GET', body, auth = true } = {}) {
   const headers = { 'Content-Type': 'application/json' };
+
   if (auth) {
     const token = Auth.getToken();
+
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
   let response;
+
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
@@ -65,6 +78,7 @@ async function apiRequest(path, { method = 'GET', body, auth = true } = {}) {
   }
 
   let data = {};
+
   try {
     data = await response.json();
   } catch {
@@ -73,14 +87,19 @@ async function apiRequest(path, { method = 'GET', body, auth = true } = {}) {
 
   if (response.status === 401 && auth) {
     Auth.clearSession();
+
     window.location.href = 'login.html';
+
     return;
   }
 
   if (!response.ok) {
     const message = data.message || `Request failed (${response.status})`;
+
     const err = new Error(message);
+
     err.details = data.errors;
+
     throw err;
   }
 
@@ -91,28 +110,40 @@ async function apiRequest(path, { method = 'GET', body, auth = true } = {}) {
 
 function ensureToastRoot() {
   let root = document.getElementById('toast-root');
+
   if (!root) {
     root = document.createElement('div');
+
     root.id = 'toast-root';
+
     document.body.appendChild(root);
   }
+
   return root;
 }
 
 /**
  * Shows a small toast notification.
+ *
  * @param {string} message
  * @param {'success'|'error'|'warning'|'info'} type
  */
 function showToast(message, type = 'info') {
   const root = ensureToastRoot();
+
   const toast = document.createElement('div');
+
   toast.className = `toast ${type}`;
+
   toast.textContent = message;
+
   root.appendChild(toast);
+
   setTimeout(() => {
     toast.style.opacity = '0';
+
     toast.style.transition = 'opacity 0.3s ease';
+
     setTimeout(() => toast.remove(), 300);
   }, 4200);
 }
@@ -134,22 +165,27 @@ const NAV_ICONS = {
 };
 
 function iconSvg(name, size = 17) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[name] || ''}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" 
+stroke-linejoin="round">${NAV_ICONS[name] || ''}</svg>`;
 }
 
 /**
  * Renders the sidebar (desktop), mobile top bar, and mobile bottom nav
  * into the #app-shell-nav-slot placeholders that each app page defines.
+ *
  * @param {string} activeHref - which nav item to mark active
  */
 function renderAppShell(activeHref) {
   const user = Auth.getUser();
+
   const initials = user && user.name ? user.name.trim().charAt(0).toUpperCase() : '?';
 
   const sidebarSlot = document.getElementById('sidebar-slot');
+
   if (sidebarSlot) {
     sidebarSlot.innerHTML = `
       <div class="sidebar-brand">Vitality<span class="dot">.</span></div>
+
       <ul class="nav-list">
         ${NAV_ITEMS.map(
           (item) => `
@@ -160,10 +196,13 @@ function renderAppShell(activeHref) {
           </li>`
         ).join('')}
       </ul>
+
       <div class="sidebar-user">
         <div class="avatar">${initials}</div>
+
         <div class="who">
           <div class="name">${user ? user.name : 'Guest'}</div>
+
           <button class="logout-link" id="logout-btn">Log out</button>
         </div>
       </div>
@@ -171,26 +210,32 @@ function renderAppShell(activeHref) {
   }
 
   const topbarSlot = document.getElementById('mobile-topbar-slot');
+
   if (topbarSlot) {
     topbarSlot.innerHTML = `
       <span class="brand">Vitality<span style="color: var(--gold)">.</span></span>
+
       <button class="logout-link" id="logout-btn-mobile" style="font-weight:600;">Log out</button>
     `;
   }
 
   const bottomNavSlot = document.getElementById('mobile-bottomnav-slot');
+
   if (bottomNavSlot) {
     bottomNavSlot.innerHTML = NAV_ITEMS.map(
       (item) => `
       <a href="${item.href}" class="${item.href === activeHref ? 'active' : ''}">
         ${iconSvg(item.icon, 19)}
+
         <span>${item.label.split(' ')[0]}</span>
       </a>`
     ).join('');
   }
 
   const logoutBtn = document.getElementById('logout-btn');
+
   const logoutBtnMobile = document.getElementById('logout-btn-mobile');
+
   [logoutBtn, logoutBtnMobile].forEach((btn) => {
     if (btn) btn.addEventListener('click', handleLogout);
   });
@@ -202,7 +247,9 @@ async function handleLogout() {
   } catch {
     // Logout is best-effort client-side; ignore network errors here.
   }
+
   Auth.clearSession();
+
   window.location.href = 'login.html';
 }
 
@@ -210,6 +257,7 @@ async function handleLogout() {
 
 function formatDate(dateStr) {
   const d = new Date(dateStr);
+
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
